@@ -1,36 +1,34 @@
-name: Sync pages
+name: Seed pages
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: '*/15 * * * *'
 
 permissions:
   contents: write
 
 jobs:
-  sync:
+  seed:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch latest pages from sw
+      - name: Fill missing html from CDN
         run: |
-          curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -m 90 "https://raw.githubusercontent.com/zyh572/sw/main/site/student.html" -o student.html
-          curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -m 90 "https://raw.githubusercontent.com/zyh572/sw/main/site/teacher.html" -o teacher.html
-          curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -m 90 "https://raw.githubusercontent.com/zyh572/sw/main/site/index.html" -o index.html
-          test -s student.html
-          test -s teacher.html
-          test -s index.html
+          if [ ! -s student.html ]; then
+            curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -m 120 "https://aka.doubaocdn.com/s/wWQrN6RqWY" -o student.html
+          fi
+          if [ ! -s teacher.html ]; then
+            curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -m 120 "https://aka.doubaocdn.com/s/XG7YhkLQIh" -o teacher.html
+          fi
           touch .nojekyll
           ls -la
-      - name: Commit
+      - name: Commit if changed
         run: |
           git config user.email "ci@users.noreply.github.com"
           git config user.name "deploy-bot"
-          git add student.html teacher.html index.html .nojekyll
+          git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "sync pages [skip ci]"
+            git commit -m "pages: 补齐页面文件 [skip ci]"
             git push
           fi
