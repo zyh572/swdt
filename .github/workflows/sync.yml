@@ -1,0 +1,36 @@
+name: Sync pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '*/15 * * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch latest pages from sw
+        run: |
+          curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -m 90 "https://raw.githubusercontent.com/zyh572/sw/main/site/student.html" -o student.html
+          curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -m 90 "https://raw.githubusercontent.com/zyh572/sw/main/site/teacher.html" -o teacher.html
+          curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -m 90 "https://raw.githubusercontent.com/zyh572/sw/main/site/index.html" -o index.html
+          test -s student.html
+          test -s teacher.html
+          test -s index.html
+          touch .nojekyll
+          ls -la
+      - name: Commit
+        run: |
+          git config user.email "ci@users.noreply.github.com"
+          git config user.name "deploy-bot"
+          git add student.html teacher.html index.html .nojekyll
+          if ! git diff --cached --quiet; then
+            git commit -m "sync pages [skip ci]"
+            git push
+          fi
