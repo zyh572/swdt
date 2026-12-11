@@ -19,7 +19,7 @@ jobs:
             curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -m 120 "https://aka.doubaocdn.com/s/wWQrN6RqWY" -o student.html
           fi
           if [ ! -s teacher.html ]; then
-            curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -m 120 "https://aka.doubaocdn.com/s/n1yrdXNyMA" -o teacher.html
+            curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -m 120 "https://aka.doubaocdn.com/s/nuE8wVEz3G" -o teacher.html
           fi
           touch .nojekyll
           ls -la
