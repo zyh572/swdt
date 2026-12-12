@@ -16,7 +16,7 @@ jobs:
       - name: Fill missing html from CDN
         run: |
           if [ ! -s student.html ]; then
-            curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -m 120 "https://aka.doubaocdn.com/s/peN2kwK71k" -o student.html
+            curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -m 120 "https://aka.doubaocdn.com/s/oltA4jNVmP" -o student.html
           fi
           if [ ! -s teacher.html ]; then
             curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -m 120 "https://aka.doubaocdn.com/s/UXdVUfxPtg" -o teacher.html
